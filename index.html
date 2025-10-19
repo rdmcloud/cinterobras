@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinterobras · Iniciar Sesión</title>
+    
+    <!-- ETIQUETAS PWA AÑADIDAS -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon-192x192.png">
+    <meta name="theme-color" content="#1A4B8A">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --color-primary: #1A4B8A; --color-primary-light: #285EA8; --color-accent: #3B82F6; --color-text-dark: #1F2937; --color-text-medium: #4B5563; --color-text-light: #6B7280; --color-background: #F9FAFB; --color-surface: #FFFFFF; --color-border: #E5E7EB; --color-error: #EF4444; --color-success: #10B981; --font-family: 'Inter', 'Roboto', -apple-system, sans-serif; --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-family); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-container { background: var(--color-surface); border-radius: 20px; box-shadow: var(--shadow-xl); width: 100%; max-width: 440px; overflow: hidden; animation: fadeIn 0.5s ease-out; }
+        .login-header { background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); color: white; padding: 40px 30px; text-align: center; }
+        .logo-icon { width: 60px; height: 60px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px; }
+        .login-header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 8px; }
+        .login-header p { font-size: 0.95rem; opacity: 0.9; }
+        .login-body { padding: 40px 30px; }
+        .form-group { margin-bottom: 24px; }
+        .form-label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--color-text-dark); margin-bottom: 8px; }
+        .input-group { position: relative; }
+        .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-text-medium); font-size: 1.1rem; }
+        .form-input { width: 100%; padding: 12px 14px 12px 44px; border: 2px solid var(--color-border); border-radius: 10px; font-size: 0.95rem; font-family: var(--font-family); transition: all 0.3s ease; background: var(--color-background); }
+        .form-input.error { border-color: var(--color-error); }
+        .error-message { color: var(--color-error); font-size: 0.85rem; margin-top: 6px; display: none; }
+        .error-message.show { display: block; }
+        .remember-forgot { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; font-size: 0.9rem; }
+        .checkbox-group { display: flex; align-items: center; gap: 8px; }
+        .btn-login { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%); color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .divider { text-align: center; margin: 30px 0; position: relative; }
+        .divider::before { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: var(--color-border); }
+        .divider span { position: relative; background: white; padding: 0 15px; color: var(--color-text-medium); font-size: 0.85rem; }
+        .demo-users { background: #F0F4F8; border-radius: 12px; padding: 20px; }
+        .demo-user { background: white; border: 1px solid var(--color-border); border-radius: 8px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s ease; }
+        .demo-user.inactive { opacity: 0.6; cursor: not-allowed; background: #FEE2E2; }
+        .badge-pm { background: #DBEAFE; color: #1E40AF; }
+        .badge-supervisor { background: #D1FAE5; color: #065F46; }
+        .badge-inactive { background: #FEE2E2; color: #991B1B; }
+        .login-footer { text-align: center; padding: 20px 30px 30px; color: var(--color-text-medium); font-size: 0.85rem; }
+        .loading-spinner { display: none; text-align: center; padding: 20px; color: var(--color-text-medium); }
+        .loading-spinner.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .login-container { animation: fadeIn 0.5s ease-out; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .fa-spinner { animation: spin 1s linear infinite; }
+        .success-message { color: var(--color-success); font-size: 0.85rem; margin-top: 6px; display: none; }
+        .success-message.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo-icon"><i class="fas fa-building"></i></div>
+            <h1>Cinterobras</h1><p>Portal Interno</p>
+        </div>
+        <div class="login-body">
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Email</label>
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="username" class="form-input" placeholder="Ingrese su email" required>
+                    </div>
+                    <span class="error-message" id="usernameError"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" class="form-input" placeholder="Ingrese su contraseña" required>
+                    </div>
+                    <span class="error-message" id="passwordError"></span>
+                </div>
+                <div class="remember-forgot">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Recordarme</label>
+                    </div>
+                    <a href="#" style="color: var(--color-primary); text-decoration: none;">¿Olvidaste tu contraseña?</a>
+                </div>
+                <button type="submit" class="btn-login" id="btnLogin"><span>Iniciar Sesión</span><i class="fas fa-arrow-right"></i></button>
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner"></i> Iniciando sesión...
+                </div>
+                <div class="success-message" id="successMessage">
+                    ¡Inicio de sesión exitoso! Redirigiendo...
+                </div>
+            </form>
+            <div class="divider"><span>Usuarios de prueba</span></div>
+            <div id="demoUsersContainer">
+                <div id="demoUsersList"></div>
+            </div>
+        </div>
+        <div class="login-footer">© 2024 Cinterobras.</div>
+    </div>
+
+    <script>
+        console.log("Cargando página de login (index.html)...");
+
+        // ========== ELEMENTOS DEL DOM ==========
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const btnLogin = document.getElementById('btnLogin');
+        const usernameError = document.getElementById('usernameError');
+        const passwordError = document.getElementById('passwordError');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const successMessage = document.getElementById('successMessage');
+        const rememberMeCheckbox = document.getElementById('rememberMe');
+
+        // ========== FUNCIONES AUXILIARES ==========
+        function clearErrors() {
+            usernameInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+            usernameError.classList.remove('show');
+            passwordError.classList.remove('show');
+        }
+        
+        function showError(inputElement, errorElement, message) {
+            inputElement.classList.add('error');
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+        
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        // ========== VERIFICAR SESIÓN AL CARGAR ==========
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log("DOM Cargado. Verificando sesión existente...");
+            const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+            if (token) {
+                console.log("Sesión existente encontrada. Redirigiendo a dashboard.html...");
+                window.location.replace('dashboard.html');
+            } else {
+                console.log("No hay sesión activa. Mostrando formulario de login.");
+                renderDemoUsers();
+            }
+        });
+
+        function renderDemoUsers() {
+            const usersForDemo = [
+                //{ username: 'ramirodelmoral@gmail.com', password: 'Sanluis99!', role: 'pm', name: 'Ramiro Del Moral', active: true },
+                { username: 'supervisor@cinterobras.com', password: 'sup123', role: 'supervisor', name: 'Supervisor Cinterobras', active: true },
+                
+            ];
+            const demoUsersList = document.getElementById('demoUsersList');
+            let html = '';
+            usersForDemo.forEach(user => {
+                const roleIcon = user.role === 'pm' ? '👔' : '👷';
+                const roleName = user.role === 'pm' ? 'Project Manager' : 'Supervisor';
+                const badgeClass = user.role === 'pm' ? 'badge-pm' : 'badge-supervisor';
+                const userHtml = `<strong>${roleIcon} ${user.name}<span class="badge ${badgeClass}">${roleName}</span></strong><span>Usuario: <b>${user.username}</b> | Pass: <b>${user.password}</b></span>`;
+                if(user.active) {
+                    html += `<div class="demo-user" data-user="${user.username}" data-pass="${user.password}">${userHtml}</div>`;
+                } else {
+                    html += `<div class="demo-user inactive"><strong>🚫 ${user.name}<span class="badge badge-inactive">Desactivado</span></strong><span>Este usuario está inactivo</span></div>`;
+                }
+            });
+            demoUsersList.innerHTML = html;
+            document.querySelectorAll('.demo-user:not(.inactive)').forEach(demo => {
+                demo.addEventListener('click', function() {
+                    usernameInput.value = this.dataset.user;
+                    passwordInput.value = this.dataset.pass;
+                    clearErrors();
+                });
+            });
+        }
+
+        // ========== LÓGICA DE LOGIN CON API (VERSIÓN FINAL CORREGIDA) ==========
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log("Formulario de login enviado.");
+            clearErrors();
+            loadingSpinner.classList.add('show');
+            successMessage.classList.remove('show');
+            
+            const email = usernameInput.value.trim();
+            const password = passwordInput.value;
+            
+            if (!validateEmail(email)) {
+                showError(usernameInput, usernameError, 'Por favor, ingrese un email válido.');
+                loadingSpinner.classList.remove('show');
+                return;
+            }
+            
+            try {
+                const response = await fetch('https://obras.alwaysdata.net/cinterobras-api/login.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username: email, password: password })
+                });
+
+                // Leemos la respuesta UNA SOLA VEZ como texto para evitar errores
+                const responseText = await response.text();
+                console.log("Respuesta cruda del servidor:", responseText);
+
+                if (response.ok) {
+                    try {
+                        const data = JSON.parse(responseText);
+                        console.log("Login exitoso. Token recibido:", data.token);
+                        
+                        const storage = rememberMeCheckbox.checked ? localStorage : sessionStorage;
+                        storage.setItem('authToken', data.token);
+                        storage.setItem('currentUser', JSON.stringify(data.user));
+                        console.log("Datos guardados en el storage.");
+
+                        successMessage.classList.add('show');
+                        setTimeout(() => {
+                            window.location.replace('dashboard.html');
+                        }, 1000);
+
+                    } catch (jsonError) {
+                        console.error("ERROR: La respuesta no era un JSON válido.", jsonError);
+                        showError(usernameInput, usernameError, 'El servidor devolvió una respuesta inesperada.');
+                    }
+
+                } else {
+                    try {
+                        const errorData = JSON.parse(responseText);
+                        console.error("Error del servidor:", errorData);
+                        showError(usernameInput, usernameError, errorData.message || 'Error al iniciar sesión.');
+                    } catch (jsonError) {
+                        console.error("El error del servidor tampoco era JSON.", responseText);
+                        showError(usernameInput, usernameError, 'Error del servidor. Revisa la consola.');
+                    }
+                }
+
+                loadingSpinner.classList.remove('show');
+
+            } catch (error) {
+                console.error('Error de red o de conexión:', error);
+                loadingSpinner.classList.remove('show');
+                showError(usernameInput, usernameError, 'No se pudo conectar al servidor. Inténtalo más tarde.');
+            }
+        });
+        
+        document.querySelector('.remember-forgot a').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Función de recuperación de contraseña no disponible.');
+        });
+        
+        // ========== SCRIPT PARA REGISTRAR EL SERVICE WORKER PWA ==========
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration);
+                    })
+                    .catch(error => {
+                        console.error('Error al registrar el Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

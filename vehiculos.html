@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Vehículos - Cinterobras</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-primary: #1A4B8A;
+            --color-primary-light: #285EA8;
+            --color-accent: #3B82F6;
+            --color-text-dark: #1F2937;
+            --color-text-medium: #4B5563;
+            --color-text-light: #6B7280;
+            --color-background: #F9FAFB;
+            --color-surface: #FFFFFF;
+            --color-border: #E5E7EB;
+            --color-success: #10B981;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --font-family: 'Inter', sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-family); background: var(--color-background); color: var(--color-text-dark); line-height: 1.6; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+        .page-header { background: white; padding: 24px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .page-header h1 { font-size: 1.8rem; }
+        .header-actions { display: flex; gap: 12px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05); display: flex; align-items: center; gap: 16px; }
+        .stat-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--color-primary); background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+        .stat-content h3 { font-size: 1.8rem; font-weight: 700; }
+        .stat-content p { font-size: 0.9rem; color: var(--color-text-medium); }
+        .filters-section { background: white; padding: 20px; border-radius: 12px; margin-bottom: 24px; }
+        .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .filter-group input, .filter-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+        .btn-primary { background: var(--color-primary); color: white; }
+        .btn-secondary { background: #E5E7EB; color: var(--color-text-dark); }
+        .btn-success { background: var(--color-success); color: white; }
+        .vehicles-table { background: white; border-radius: 12px; overflow: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        th, td { padding: 16px; text-align: left; border-bottom: 1px solid var(--color-border); }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: #D1FAE5; color: #065F46; }
+        .badge-danger { background: #FEE2E2; color: #991B1B; }
+        .expiry-alert { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; }
+        .expiry-alert.ok { background: #D1FAE5; color: #065F46; }
+        .expiry-alert.warning { background: #FEF3C7; color: #92400E; }
+        .expiry-alert.expired { background: #FEE2E2; color: #991B1B; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px;}
+        .modal.show { display: flex; }
+        .modal-content { background: white; border-radius: 16px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { padding: 24px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; }
+        .modal-close { background:none; border:none; font-size:1.5rem; cursor:pointer; }
+        .modal-body { padding: 24px; }
+        .modal-footer { padding: 20px 24px; border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: 12px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 500;}
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;}
+        .form-group input:disabled, .form-group select:disabled { background-color: #F3F4F6; cursor: not-allowed; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255, 255, 255, 0.8); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .loading-overlay.show { display: flex; }
+        .loading-spinner { width: 50px; height: 50px; border: 5px solid rgba(26,75,138,0.2); border-radius: 50%; border-top-color: var(--color-primary); animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .tabs { display: flex; border-bottom: 2px solid var(--color-border); margin-bottom: 20px; }
+        .tab { padding: 12px 20px; background: none; border: none; color: var(--color-text-medium); font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; }
+        .tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .service-item { border-bottom: 1px solid #eee; padding: 10px 0; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay"><div class="loading-spinner"></div></div>
+    <div id="notification"></div>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-truck"></i> Gestión de Vehículos</h1>
+            <div class="header-actions">
+                <a href="dashboard.html" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver</a>
+                <button class="btn btn-primary" id="btnNewVehicle" style="display: none;"><i class="fas fa-plus"></i> Nuevo Vehículo</button>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon"></div><div class="stat-content"><h3 id="totalVehicles">0</h3><p>Total</p></div></div>
+            <div class="stat-card"><div class="stat-icon"></div><div class="stat-content"><h3 id="activeVehicles">0</h3><p>Disponibles</p></div></div>
+            <div class="stat-card"><div class="stat-icon"></div><div class="stat-content"><h3 id="nearExpiry">0</h3><p>Próximos a Vencer</p></div></div>
+            <div class="stat-card"><div class="stat-icon"></div><div class="stat-content"><h3 id="inMaintenance">0</h3><p>Mantenimiento</p></div></div>
+        </div>
+        <div class="filters-section" id="filtersSection">
+            <div class="filters-grid">
+                <div class="filter-group"><label>Buscar</label><input type="text" id="searchInput" placeholder="Patente, marca..."></div>
+                <div class="filter-group" id="conductorFilterGroup"><label>Conductor</label><select id="filterConductor"><option value="">Todos</option></select></div>
+            </div>
+        </div>
+        <div class="vehicles-table">
+            <table>
+                <thead>
+                    <tr><th>Vehículo</th><th>Conductor</th><th>Kilometraje</th><th>Estado</th><th>VTV</th><th>Licencia</th><th>Extintor</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="vehiclesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL: AGREGAR/EDITAR VEHÍCULO -->
+    <div class="modal" id="modalAddEditVehicle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="vehicleModalTitle"></h2>
+                <button class="modal-close" onclick="closeModal('modalAddEditVehicle')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab(event, 'datos')">Datos Generales</button>
+                    <button class="tab" onclick="switchTab(event, 'servicios')">Historial de Servicios</button>
+                </div>
+                
+                <div id="tab-datos" class="tab-content active">
+                    <form id="formVehicle">
+                        <input type="hidden" id="vehicleId">
+                        <input type="hidden" id="vehicleOriginalUserId">
+                        <div class="form-row"><div class="form-group"><label>Patente*</label><input type="text" id="vehiclePatente" required></div><div class="form-group"><label>Año*</label><input type="number" id="vehicleYear" required></div></div>
+                        <div class="form-row"><div class="form-group"><label>Marca*</label><input type="text" id="vehicleMarca" required></div><div class="form-group"><label>Modelo*</label><input type="text" id="vehicleModelo" required></div></div>
+                        <div class="form-row"><div class="form-group"><label>Kilometraje*</label><input type="number" id="vehicleKm" required></div><div class="form-group"><label>Estado</label><select id="vehicleEstado"><option value="disponible">Disponible</option><option value="asignado">Asignado</option><option value="mantenimiento">Mantenimiento</option></select></div></div>
+                        <div class="form-row"><div class="form-group"><label>Vencimiento VTV</label><input type="date" id="vehicleVtv"></div><div class="form-group"><label>Vencimiento Licencia</label><input type="date" id="vehicleLicense"></div></div>
+                        <div class="form-row"><div class="form-group"><label>Vencimiento Extintor</label><input type="date" id="vehicleExtinguisher"></div><div class="form-group" id="assignUserGroup"><label>Asignar a Usuario</label><select id="vehicleAssignedUser"></select></div></div>
+                        <hr style="margin: 20px 0;"><h4 style="margin-bottom: 16px;">Seguimiento de Aceite</h4>
+                        <div class="form-row"><div class="form-group"><label>Último Cambio (KM)</label><input type="number" id="vehicleLastOilChange"></div><div class="form-group"><label>Próximo Cambio (KM)</label><input type="number" id="vehicleNextOilChange"></div></div>
+                    </form>
+                </div>
+
+                <div id="tab-servicios" class="tab-content">
+                    <div id="servicesList"><p>Cargando historial...</p></div>
+                    <hr style="margin: 20px 0;">
+                    <h4>Agregar Nuevo Servicio</h4>
+                    <form id="formService">
+                         <input type="hidden" id="serviceVehicleId">
+                         <div class="form-group"><label>Fecha del Servicio</label><input type="date" id="serviceDate" required></div>
+                         <div class="form-group"><label>Descripción</label><input type="text" id="serviceDesc" placeholder="Ej: Rotación de cubiertas" required></div>
+                         <div class="form-group"><label>Kilometraje</label><input type="number" id="serviceKm" required></div>
+                         <button type="button" class="btn btn-success" onclick="saveService()">Agregar Servicio</button>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modalAddEditVehicle')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveVehicle()">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let vehicles = [], currentUser = null;
+    const API_URL = 'https://obras.alwaysdata.net/cinterobras-api/';
+
+    document.addEventListener('DOMContentLoaded', checkAuth);
+
+    function checkAuth() {
+        const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+        const userData = localStorage.getItem('currentUser') || sessionStorage.getItem('currentUser');
+        if (!token || !userData) return window.location.replace('index.html');
+        try { 
+            currentUser = JSON.parse(userData);
+            if (!currentUser || typeof currentUser.role_id === 'undefined') throw new Error("Usuario inválido");
+            initPage();
+        } catch(e) {
+            localStorage.clear(); sessionStorage.clear();
+            window.location.replace('index.html');
+        }
+    }
+
+    function initPage() {
+        if (currentUser.role_id === 3) {
+            document.getElementById('btnNewVehicle').style.display = 'inline-flex';
+            document.getElementById('conductorFilterGroup').style.display = 'block';
+            loadUsersForDropdown();
+        } else {
+            document.getElementById('conductorFilterGroup').style.display = 'none';
+        }
+        loadVehicles();
+        document.getElementById('btnNewVehicle').addEventListener('click', openAddVehicleModal);
+        document.getElementById('searchInput').addEventListener('input', renderVehicles);
+        document.getElementById('filterConductor').addEventListener('change', renderVehicles);
+    }
+
+    async function loadUsersForDropdown() {
+        try {
+            const response = await fetch(API_URL + 'get_users.php', {
+                headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('authToken') || sessionStorage.getItem('authToken')) }
+            });
+            const data = await response.json();
+            const select = document.getElementById('vehicleAssignedUser');
+            select.innerHTML = '<option value="">Sin asignar</option>';
+            data.data.forEach(user => {
+                const opt = document.createElement('option');
+                opt.value = user.id;
+                opt.textContent = user.name;
+                select.appendChild(opt);
+            });
+        } catch (e) {
+            console.error('Error al cargar usuarios:', e);
+        }
+    }
+
+    async function loadVehicles() {
+        showLoading(true);
+        try {
+            const response = await fetch(API_URL + 'get_vehicles.php', {
+                headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('authToken') || sessionStorage.getItem('authToken')) }
+            });
+            const data = await response.json();
+            vehicles = data.data;
+            renderVehicles();
+            updateStats();
+        } catch (e) {
+            console.error('Error al cargar vehículos:', e);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function renderVehicles() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const filterConductor = document.getElementById('filterConductor').value;
+        const tbody = document.getElementById('vehiclesTableBody');
+        tbody.innerHTML = '';
+
+        let filtered = vehicles.filter(v => {
+            const matchesSearch = 
+                (v.make && v.make.toLowerCase().includes(searchTerm)) ||
+                (v.model && v.model.toLowerCase().includes(searchTerm)) ||
+                (v.license_plate && v.license_plate.toLowerCase().includes(searchTerm));
+            const matchesConductor = !filterConductor || (v.current_user_id == filterConductor);
+            return matchesSearch && matchesConductor;
+        });
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;">No se encontraron vehículos.</td></tr>`;
+            return;
+        }
+
+        filtered.forEach(v => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><strong>${v.make} ${v.model}</strong><br><small>${v.license_plate}</small></td>
+                <td>${v.assigned_user_name || '—'}</td>
+                <td>${v.km.toLocaleString()} km</td>
+                <td><span class="badge ${v.status === 'disponible' ? 'badge-success' : 'badge-danger'}">${v.status}</span></td>
+                <td><span class="expiry-alert ${getExpiryClass(v.vtv)}">${formatDate(v.vtv)}</span></td>
+                <td><span class="expiry-alert ${getExpiryClass(v.license)}">${formatDate(v.license)}</span></td>
+                <td><span class="expiry-alert ${getExpiryClass(v.extinguisher)}">${formatDate(v.extinguisher)}</span></td>
+                <td>
+                    <button class="btn btn-secondary" onclick="openEditVehicle(${v.id})">Editar</button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function getExpiryClass(dateStr) {
+        if (!dateStr) return 'expired';
+        const date = new Date(dateStr);
+        const today = new Date();
+        const diffTime = date - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays < 0) return 'expired';
+        if (diffDays <= 30) return 'warning';
+        return 'ok';
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        return d.toLocaleDateString('es-AR');
+    }
+
+    function updateStats() {
+        document.getElementById('totalVehicles').textContent = vehicles.length;
+        document.getElementById('activeVehicles').textContent = vehicles.filter(v => v.status === 'disponible').length;
+        document.getElementById('nearExpiry').textContent = vehicles.filter(v => {
+            const dates = [v.vtv, v.license, v.extinguisher].filter(Boolean);
+            return dates.some(d => {
+                const diff = (new Date(d) - new Date()) / (1000 * 60 * 60 * 24);
+                return diff > 0 && diff <= 30;
+            });
+        }).length;
+        document.getElementById('inMaintenance').textContent = vehicles.filter(v => v.status === 'mantenimiento').length;
+    }
+
+    function openAddVehicleModal() {
+        document.getElementById('vehicleModalTitle').textContent = 'Nuevo Vehículo';
+        document.getElementById('formVehicle').reset();
+        document.getElementById('vehicleId').value = '';
+        document.getElementById('vehicleOriginalUserId').value = '';
+        if (currentUser.role_id === 3) {
+            document.getElementById('assignUserGroup').style.display = 'block';
+        } else {
+            document.getElementById('assignUserGroup').style.display = 'none';
+        }
+        document.getElementById('modalAddEditVehicle').classList.add('show');
+    }
+
+    function openEditVehicle(id) {
+        const vehicle = vehicles.find(v => v.id == id);
+        if (!vehicle) return;
+
+        document.getElementById('vehicleModalTitle').textContent = 'Editar Vehículo';
+        document.getElementById('vehicleId').value = vehicle.id;
+        document.getElementById('vehicleOriginalUserId').value = vehicle.current_user_id || '';
+        document.getElementById('vehiclePatente').value = vehicle.license_plate || '';
+        document.getElementById('vehicleYear').value = vehicle.year || '';
+        document.getElementById('vehicleMarca').value = vehicle.make || '';
+        document.getElementById('vehicleModelo').value = vehicle.model || '';
+        document.getElementById('vehicleKm').value = vehicle.km || 0;
+        document.getElementById('vehicleEstado').value = vehicle.status || 'disponible';
+        document.getElementById('vehicleVtv').value = vehicle.vtv || '';
+        document.getElementById('vehicleLicense').value = vehicle.license || '';
+        document.getElementById('vehicleExtinguisher').value = vehicle.extinguisher || '';
+        document.getElementById('vehicleLastOilChange').value = vehicle.last_oil_change_km || '';
+        document.getElementById('vehicleNextOilChange').value = vehicle.next_oil_change_km || '';
+
+        if (currentUser.role_id === 3) {
+            document.getElementById('assignUserGroup').style.display = 'block';
+            document.getElementById('vehicleAssignedUser').value = vehicle.current_user_id || '';
+        } else {
+            document.getElementById('assignUserGroup').style.display = 'none';
+        }
+
+        document.getElementById('modalAddEditVehicle').classList.add('show');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    function switchTab(event, tabName) {
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function showLoading(show) {
+        document.getElementById('loadingOverlay').classList.toggle('show', show);
+    }
+
+    async function saveVehicle() {
+        const id = document.getElementById('vehicleId').value;
+        const data = {
+            id: id || null,
+            make: document.getElementById('vehicleMarca').value,
+            model: document.getElementById('vehicleModelo').value,
+            license_plate: document.getElementById('vehiclePatente').value,
+            year: parseInt(document.getElementById('vehicleYear').value),
+            km: parseInt(document.getElementById('vehicleKm').value),
+            vtv: document.getElementById('vehicleVtv').value || null,
+            license: document.getElementById('vehicleLicense').value || null,
+            extinguisher: document.getElementById('vehicleExtinguisher').value || null,
+            status: document.getElementById('vehicleEstado').value,
+            last_oil_change_km: document.getElementById('vehicleLastOilChange').value || null,
+            next_oil_change_km: document.getElementById('vehicleNextOilChange').value || null
+        };
+
+        // Preservar asignación
+        let assignedUserId = null;
+        if (currentUser.role_id === 3) {
+            assignedUserId = document.getElementById('vehicleAssignedUser').value || null;
+        } else {
+            assignedUserId = document.getElementById('vehicleOriginalUserId').value || null;
+        }
+        if (assignedUserId !== null && assignedUserId !== '') {
+            data.assigned_user_id = parseInt(assignedUserId);
+        }
+
+        showLoading(true);
+        try {
+            const response = await fetch(API_URL + 'save_vehicle.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + (localStorage.getItem('authToken') || sessionStorage.getItem('authToken'))
+                },
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            if (response.ok) {
+                alert(result.message);
+                closeModal('modalAddEditVehicle');
+                loadVehicles();
+            } else {
+                alert(result.message || 'Error al guardar.');
+            }
+        } catch (e) {
+            console.error('Error:', e);
+            alert('Error de conexión.');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    async function saveService() {
+        alert('Funcionalidad de servicios pendiente de implementación.');
+    }
+</script>
+</body>
+</html>
